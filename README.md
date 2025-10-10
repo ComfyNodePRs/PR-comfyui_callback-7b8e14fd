@@ -20,14 +20,56 @@
 2. 重启 ComfyUI 服务器
 3. 在节点菜单中找到 "callback" 分类
 
+## FastAPI 回调服务器
+
+### 启动回调服务器
+
+项目包含一个基于 FastAPI 的回调服务器，支持图片和视频回调：
+
+```bash
+# 启动 FastAPI 服务器
+python fastapi_callback_server.py
+```
+
+### 服务器功能
+
+- **端口**: 6688
+- **地址**: http://localhost:6688
+- **API文档**: http://localhost:6688/docs (Swagger UI)
+- **状态页面**: http://localhost:6688/status
+- **日志目录**: callback_logs/
+
+### API 接口
+
+#### 图片回调
+- **POST** `/images_callback` - 接收图片回调请求
+
+#### 视频回调
+- **POST** `/videos_callback` - 接收视频回调请求
+
+#### 其他接口
+- **GET** `/` - 主页
+- **GET** `/status` - 服务器状态
+- **GET** `/logs` - 获取日志列表
+- **GET** `/logs/{filename}` - 获取指定日志内容
+
+### 服务器特性
+
+- 基于 FastAPI 的高性能异步服务器
+- 支持图片和视频回调
+- 自动保存回调记录到JSON文件
+- 检查文件是否存在
+- 提供完整的API文档
+- 支持CORS跨域请求
+
 ## 使用方法
 
 ### 图片回调节点
 
-1. 添加 "图片回调节点" 到工作流
+1. 添加 "图片回调节点" 到工作流（作为最后的输出节点）
 2. 连接图片输入（支持多张图片）
-3. 配置任务UUID和其他参数
-4. 执行工作流，查看回调结果和保存的文件
+3. 配置任务UUID和回调地址
+4. 执行工作流，图片会自动保存并发送回调请求
 
 #### 参数说明
 - `task_uuid`: 任务唯一标识符，用于追踪和标识任务
@@ -40,30 +82,7 @@
 
 ## 回调功能
 
-### 回调请求
-如果设置了 `callback_url`，节点会在处理完成后自动发送POST请求到指定URL，请求体为JSON格式：
 
-```json
-{
-  "task_uuid": "task-12345-abcde",
-  "message": "图片处理完成",
-  "images": [
-    "callback/task-12345-abcde_1703123456_000.png",
-    "callback/task-12345-abcde_1703123456_001.png",
-    "callback/task-12345-abcde_1703123456_002.png"
-  ]
-}
-```
-
-如果 `save_images` 设置为 `false`，则 `images` 数组为空：
-
-```json
-{
-  "task_uuid": "task-12345-abcde",
-  "message": "图片处理完成",
-  "images": []
-}
-```
 
 ### 回调请求详情
 - **方法**: POST
@@ -71,16 +90,41 @@
 - **超时时间**: 10秒
 - **请求头**: `{"Content-Type": "application/json"}`
 
+### 回调数据格式
+
+图片回调节点会发送包含两种格式图片路径的JSON数据：
+
+```json
+{
+  "task_uuid": "uuidbbb",
+  "message": "图片处理完成",
+  "images": [
+    "callback/uuidbbb_1760090252_000.png",
+    "callback/uuidbbb_1760090252_001.png"
+  ],
+  "comfyui_images": [
+    "/api/view?filename=uuidbbb_1760090252_000.png&subfolder=callback&type=output",
+    "/api/view?filename=uuidbbb_1760090252_001.png&subfolder=callback&type=output"
+  ]
+}
+```
+
+#### 字段说明
+- `task_uuid`: 任务唯一标识符
+- `message`: 处理完成消息
+- `images`: 相对路径数组，用于文件系统访问
+- `comfyui_images`: ComfyUI API 访问链接数组，可直接在浏览器中访问图片
+
 ## 开发说明
 
 ### 文件结构
 ```
 comfyui_callback/
-├── __init__.py          # 扩展入口
-├── nodes.py            # 节点实现
-├── example_workflow.json # 示例工作流
-├── requirements.txt    # 依赖包列表
-└── README.md          # 说明文档
+├── __init__.py              # 扩展入口
+├── nodes.py                # 节点实现
+├── fastapi_callback_server.py # FastAPI 测试回调服务器
+├── requirements.txt        # 依赖包列表
+└── README.md              # 说明文档
 ```
 
 ### 添加新节点类型
