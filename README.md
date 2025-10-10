@@ -2,8 +2,6 @@
 
 一个简单的 ComfyUI 自定义节点，支持图片回调功能。
 
-**GitHub**: [https://github.com/upseem/comfyui_callback.git](https://github.com/upseem/comfyui_callback.git)
-
 ## 节点描述
 
 ### ImageCallbackNode - 图片回调节点
