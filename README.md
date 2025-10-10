@@ -4,18 +4,40 @@
 
 **GitHub**: [https://github.com/upseem/comfyui_callback.git](https://github.com/upseem/comfyui_callback.git)
 
+## 节点描述
+
+### ImageCallbackNode - 图片回调节点
+
+一个输出节点，用于处理多张图片并发送回调请求。
+
+**功能特性**:
+- 支持批量图片处理
+- 自动保存图片到指定目录
+- 发送 HTTP 回调请求
+- 返回 ComfyUI 格式的图片链接
+- 支持任务 UUID 标识
+
+**输入参数**:
+- `images` (IMAGE): 多张图片输入
+- `task_uuid` (STRING): 任务唯一标识符
+- `callback_url` (STRING): 回调地址
+- `save_images` (BOOLEAN): 是否保存图片
+- `output_path` (STRING): 输出目录
+- `image_format` (COMBO): 图片格式 (JPEG/PNG/WEBP)
+- `quality` (INT): 图片质量 (1-100)
+- `include_metadata` (BOOLEAN): 是否包含元数据
+
+**输出**: 无（输出节点）
+
 ## 快速开始
 
 ### 1. 安装
 
-#### 方法一：从 GitHub 克隆
+#### 从 GitHub 克隆
 ```bash
 cd ComfyUI/custom_nodes
 git clone https://github.com/upseem/comfyui_callback.git
 ```
-
-#### 方法二：手动安装
-将 `comfyui_callback` 文件夹复制到 ComfyUI 的 `custom_nodes` 目录，重启 ComfyUI。
 
 ### 2. 启动回调服务器
 
