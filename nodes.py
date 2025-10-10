@@ -29,21 +29,22 @@ class ImageCallbackNode:
             },
             "optional": {
                 "task_uuid": ("STRING", {"default": ""}),
+                "callback_url": ("STRING", {"default": ""}),
                 "save_images": ("BOOLEAN", {"default": True}),
-                "output_path": ("STRING", {"default": "output/callback"}),
+                "output_path": ("STRING", {"default": "callback"}),
                 "image_format": (["PNG", "JPEG", "WEBP"], {"default": "PNG"}),
                 "quality": ("INT", {"default": 95, "min": 1, "max": 100, "step": 1}),
                 "include_metadata": ("BOOLEAN", {"default": True}),
             }
         }
     
-    RETURN_TYPES = ("IMAGE", "STRING")
-    RETURN_NAMES = ("images", "callback_info")
+    RETURN_TYPES = ("IMAGE",)
+    RETURN_NAMES = ("images",)
     FUNCTION = "image_callback"
     OUTPUT_NODE = False
     
-    def image_callback(self, images, task_uuid="", save_images=True, 
-                      output_path="output/callback", image_format="PNG", 
+    def image_callback(self, images, task_uuid="", callback_url="", save_images=True, 
+                      output_path="callback", image_format="PNG", 
                       quality=95, include_metadata=True):
         """处理图片并回调"""
         try:
@@ -117,15 +118,25 @@ class ImageCallbackNode:
             if save_images:
                 print(f"[图片回调节点] 保存了 {len(saved_files)} 个文件到 {output_path}")
             
-            # 返回回调信息
-            callback_info = json.dumps(callback_data, ensure_ascii=False, indent=2)
+            # 发送回调请求
+            if callback_url:
+                try:
+                    response = requests.post(
+                        callback_url,
+                        json=callback_data,
+                        headers={"Content-Type": "application/json"},
+                        timeout=10
+                    )
+                    print(f"[图片回调节点] 回调请求成功: {response.status_code}")
+                except Exception as e:
+                    print(f"[图片回调节点] 回调请求失败: {str(e)}")
             
-            return (images, callback_info)
+            return (images,)
             
         except Exception as e:
             error_msg = f"图片回调错误: {str(e)}"
             print(f"[图片回调节点] {error_msg}")
-            return (images, error_msg)
+            return (images,)
 
 
 

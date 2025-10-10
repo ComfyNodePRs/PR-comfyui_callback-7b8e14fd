@@ -31,24 +31,26 @@
 
 #### 参数说明
 - `task_uuid`: 任务唯一标识符，用于追踪和标识任务
+- `callback_url`: 回调地址，处理完成后会发送POST请求到此URL
 - `save_images`: 是否保存图片到文件系统
 - `output_path`: 图片保存的目录路径
 - `image_format`: 图片格式 (PNG/JPEG/WEBP)
 - `quality`: 图片质量 (1-100)
 - `include_metadata`: 是否包含EXIF元数据
 
-## 回调信息格式
+## 回调功能
 
-图片回调节点会返回简化的JSON格式回调信息：
+### 回调请求
+如果设置了 `callback_url`，节点会在处理完成后自动发送POST请求到指定URL，请求体为JSON格式：
 
 ```json
 {
   "task_uuid": "task-12345-abcde",
   "message": "图片处理完成",
   "images": [
-    "output/callback/task-12345-abcde_1703123456_000.png",
-    "output/callback/task-12345-abcde_1703123456_001.png",
-    "output/callback/task-12345-abcde_1703123456_002.png"
+    "callback/task-12345-abcde_1703123456_000.png",
+    "callback/task-12345-abcde_1703123456_001.png",
+    "callback/task-12345-abcde_1703123456_002.png"
   ]
 }
 ```
@@ -62,6 +64,12 @@
   "images": []
 }
 ```
+
+### 回调请求详情
+- **方法**: POST
+- **Content-Type**: application/json
+- **超时时间**: 10秒
+- **请求头**: `{"Content-Type": "application/json"}`
 
 ## 开发说明
 
